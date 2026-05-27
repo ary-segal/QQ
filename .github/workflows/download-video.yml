@@ -46,28 +46,18 @@ jobs:
           echo "filename=$VIDEO_FILE" >> $GITHUB_OUTPUT
           echo "Video file: $VIDEO_FILE"
       
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v1
         with:
-          tag_name: video-${{ github.run_number }}
-          release_name: YouTube Video - ${{ github.run_number }}
+          tag_name: draft-${{ github.run_number }}
+          name: YouTube Video - ${{ github.run_number }}
           body: |
             סרטון שהורד מ-YouTube
             URL: ${{ inputs.video_url }}
-            תאריך: ${{ github.event.repository.updated_at }}
-          draft: false
+            תאריך הורדה: ${{ github.event.head_commit.timestamp }}
+          files: ${{ steps.video_info.outputs.filename }}
+          draft: true
           prerelease: false
-      
-      - name: Upload video to release
-        uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./${{ steps.video_info.outputs.filename }}
-          asset_name: ${{ steps.video_info.outputs.filename }}
-          asset_content_type: video/mp4
 
